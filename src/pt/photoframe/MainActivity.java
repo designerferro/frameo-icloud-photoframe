@@ -203,6 +203,10 @@ public class MainActivity extends Activity {
                 preferences.edit().putInt("orientation",orientation).apply();setRequestedOrientation(orientation);}
         }).show();
     }
+    private static final String[] SEASON_LABELS={"Natal","Reis","Carnaval","1.º de dezembro"};
+    private static final int[] SEASONS={ChristmasSchedule.CHRISTMAS,ChristmasSchedule.KINGS,
+            ChristmasSchedule.CARNIVAL,ChristmasSchedule.RESTORATION};
+
     void christmasSettings(){
         LinearLayout fields=new LinearLayout(this);
         fields.setOrientation(LinearLayout.VERTICAL);
@@ -213,6 +217,18 @@ public class MainActivity extends Activity {
         dates.setText("Restauração: 1 de dezembro. Natal: 2 de dezembro a 6 de janeiro. " +
                 "Reis: 7 a 13 de janeiro. Carnaval: terça-feira de Carnaval.");
         fields.addView(dates);
+        TextView celebrations=new TextView(this);
+        celebrations.setText("Celebrações ativas");
+        fields.addView(celebrations);
+        int enabled=preferences.getInt("enabledSeasons",ChristmasSchedule.ALL_ENABLED);
+        CheckBox[] choices=new CheckBox[SEASONS.length];
+        for(int i=0;i<SEASONS.length;i++){
+            CheckBox choice=new CheckBox(this);
+            choice.setText(SEASON_LABELS[i]);
+            choice.setChecked((enabled & ChristmasSchedule.seasonFlag(SEASONS[i]))!=0);
+            choices[i]=choice;
+            fields.addView(choice);
+        }
         Spinner frequency=christmasChoice(fields,"Intervalo aleatório entre cenas","christmasFrequency",1,
                 "30–60 segundos","1–2 minutos","3–5 minutos");
         Spinner intensity=christmasChoice(fields,"Tamanho e opacidade","christmasIntensity",0,
@@ -221,7 +237,12 @@ public class MainActivity extends Activity {
         scroll.addView(fields);
         new AlertDialog.Builder(this).setTitle("Sazonal").setView(scroll)
                 .setPositiveButton("Guardar",(dialog,which)->{
+                    int selected=0;
+                    for(int i=0;i<choices.length;i++){
+                        if(choices[i].isChecked()) selected|=ChristmasSchedule.seasonFlag(SEASONS[i]);
+                    }
                     preferences.edit().putInt("christmasMode",mode.getSelectedItemPosition())
+                            .putInt("enabledSeasons",selected)
                             .putInt("christmasFrequency",frequency.getSelectedItemPosition())
                             .putInt("christmasIntensity",intensity.getSelectedItemPosition()).apply();
                     christmas.stop();
@@ -231,13 +252,10 @@ public class MainActivity extends Activity {
     }
 
     private void chooseSeasonalDemo(){
-        String[] labels={"Natal","Reis","Carnaval","1.º de dezembro"};
-        int[] seasons={ChristmasSchedule.CHRISTMAS,ChristmasSchedule.KINGS,
-                ChristmasSchedule.CARNIVAL,ChristmasSchedule.RESTORATION};
-        new AlertDialog.Builder(this).setTitle("Demonstração").setItems(labels,(dialog,which)->{
+        new AlertDialog.Builder(this).setTitle("Demonstração").setItems(SEASON_LABELS,(dialog,which)->{
             for(File slide:slides){
                 if(!slide.getName().endsWith(".mp4")){
-                    christmas.demo(seasons[which]);
+                    christmas.demo(SEASONS[which]);
                     return;
                 }
             }

@@ -73,3 +73,7 @@ Usar a data local da moldura. Reservar 1 de dezembro à Restauração, 2 de deze
 Criar três cenas sem texto para a Restauração. Os Conjurados perseguem as tropas espanholas a cavalo. No Paço da Ribeira, os revoltosos entram com a bandeira portuguesa, descem a espanhola, sobem a portuguesa e atiram Miguel de Vasconcelos pela janela, a esbracejar, sem mostrar o impacto. D. Filipa de Vilhena entra enquanto os filhos brincam no chão com cavalinhos, arma-os cavaleiros um de cada vez e eles partem montados, altura em que aparecem as bandeiras portuguesas. No Carnaval, criar um desfile com dançarinos e carro alegórico e outro com bombos e cabeçudos. Empacotar as cinco cenas como animações transparentes leves, sem fotografias embutidas.
 
 No menu local **Sazonal → Demonstração**, permitir escolher Natal, Reis, Carnaval ou 1.º de dezembro, em qualquer data. Mostrar todas as cenas dessa celebração sobre uma fotografia, mantendo-a durante a demonstração. Retomar a apresentação no fim sem gravar alterações ao calendário. Testar os limites das datas, Carnaval em fevereiro e março, seleção sem repetições e a compilação com Android API 23.
+
+## Celebrações ativas (1.6.1)
+
+No menu **Sazonal**, guardar uma preferência para ativar individualmente Natal, Reis, Carnaval e 1.º de dezembro. Na ausência dessa preferência, ativar as quatro celebrações e respeitar a configuração geral existente. Aplicar a seleção às animações automáticas e manter a demonstração disponível para todas.

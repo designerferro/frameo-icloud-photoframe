@@ -8,7 +8,7 @@ Aplicação Android nativa, leve, para apresentar fotografias e filmes de um **�
 
 O APK das Releases é genérico: **não contém fotografias, ligação a um álbum, credenciais Apple, token GitHub nem chave privada**. A ligação é introduzida na moldura e guardada no espaço privado da aplicação.
 
-A versão **1.6.0** acrescenta animações para o 1.º de dezembro e o Carnaval e uma demonstração por celebração.
+Na versão **1.6.1**, podes ativar ou desativar cada celebração no menu **Sazonal**.
 
 ## Fotografias e apresentação
 
@@ -34,7 +34,9 @@ Abre **Sazonal** com um toque prolongado. O calendário segue a data local da mo
 
 Em **Sazonal → Demonstração**, escolhe uma celebração para ver todas as suas cenas seguidas sobre uma fotografia, mesmo fora da época. A fotografia mantém-se durante a demonstração e a apresentação retoma no fim. A demonstração usa a intensidade guardada e não altera o calendário.
 
-Podes desligar as cenas, escolher o intervalo aleatório (30–60 segundos, 1–2 minutos ou 3–5 minutos) e ajustar a intensidade. Cada cena dura até 6,5 segundos. Fora da demonstração, as fotografias continuam a avançar ao ritmo normal. As cenas param durante filmes, nos menus ou quando o ecrã adormece.
+Em **Celebrações ativas**, podes desmarcar Natal, Reis, Carnaval ou 1.º de dezembro individualmente. As quatro opções vêm marcadas por omissão. A opção geral **Desligado** suspende todas as animações do calendário. A demonstração continua disponível para qualquer celebração.
+
+Podes escolher o intervalo aleatório (30–60 segundos, 1–2 minutos ou 3–5 minutos) e ajustar a intensidade. Cada cena dura até 6,5 segundos. Fora da demonstração, as fotografias continuam a avançar ao ritmo normal. As cenas param durante filmes, nos menus ou quando o ecrã adormece.
 
 ## Acesso remoto na rede interna
 
@@ -98,7 +100,7 @@ Não é necessário compilar para usar a aplicação. Descarregar o APK em [Rele
 
 ```text
 adb devices -l
-adb install Photoframe-v1.6.0.apk
+adb install Photoframe-v1.6.1.apk
 adb shell am start -n pt.photoframe/.MainActivity
 ```
 
@@ -161,11 +163,11 @@ As versões são comparadas pelo inteiro **versionCode**. `versionName` e tag s�
 
 ```json
 {
-  "versionName": "1.4.1",
-  "versionCode": 11,
+  "versionName": "1.6.1",
+  "versionCode": 14,
   "repository": "designerferro/frameo-icloud-photoframe",
   "author": "Codex",
-  "apk": "Photoframe-v1.6.0.apk",
+  "apk": "Photoframe-v1.6.1.apk",
   "sha256": "DIGEST_SHA256_GERADO_A_PARTIR_DO_APK",
   "minSdk": 23
 }
@@ -254,4 +256,4 @@ O início de sessão e a alteração do utilizador/palavra-passe podem demorar a
 
 ### Instalação automática com root no Android 6
 
-A versão 1.3.3 envia o APK privado diretamente para uma sessão do instalador Android. Corrige `INSTALL_FAILED_INVALID_URI` das versões anteriores. Se a versão antiga não conseguir atualizar-se, instala o APK 1.3.3 por ADB com `adb install -r Photoframe-v1.6.0.apk`, sem desinstalar ou apagar os dados. Uma mensagem de operação em curso significa que deves aguardar a tentativa atual.
+A versão 1.3.3 envia o APK privado diretamente para uma sessão do instalador Android. Corrige `INSTALL_FAILED_INVALID_URI` das versões anteriores. Se a versão antiga não conseguir atualizar-se, instala o APK atual por ADB com `adb install -r Photoframe-v1.6.1.apk`, sem desinstalar ou apagar os dados. Uma mensagem de operação em curso significa que deves aguardar a tentativa atual.

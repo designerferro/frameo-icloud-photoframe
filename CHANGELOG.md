@@ -1,3 +1,7 @@
+# 1.6.1 (versionCode 14)
+
+- Ativação individual de Natal, Reis, Carnaval e 1.º de dezembro no menu **Sazonal**. As quatro celebrações vêm ativas por omissão. A demonstração continua disponível para todas.
+
 # 1.6.0 (versionCode 13)
 
 - Três cenas sem texto para a Restauração a 1 de dezembro, com os 40 Conjurados, a troca das bandeiras e a defenestração no Paço da Ribeira, e D. Filipa de Vilhena a armar os filhos cavaleiros. O Natal começa a 2 de dezembro.
