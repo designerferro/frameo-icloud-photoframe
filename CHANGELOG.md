@@ -1,3 +1,8 @@
+# 1.6.2 (versionCode 15)
+
+- Acesso remoto HTTP às configurações sazonais, com as mesmas preferências do menu da moldura.
+- Pré-visualização das onze animações no painel remoto, carregadas uma de cada vez.
+
 # 1.6.1 (versionCode 14)
 
 - Ativação individual de Natal, Reis, Carnaval e 1.º de dezembro no menu **Sazonal**. As quatro celebrações vêm ativas por omissão. A demonstração continua disponível para todas.
