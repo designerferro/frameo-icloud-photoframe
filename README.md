@@ -8,7 +8,7 @@ Aplicação Android nativa, leve, para apresentar fotografias e filmes de um **�
 
 O APK das Releases é genérico: **não contém fotografias, ligação a um álbum, credenciais Apple, token GitHub nem chave privada**. A ligação é introduzida na moldura e guardada no espaço privado da aplicação.
 
-Na versão **1.6.1**, podes ativar ou desativar cada celebração no menu **Sazonal**.
+A versão **1.6.2** acrescenta as configurações sazonais e as pré-visualizações das animações ao acesso remoto.
 
 ## Fotografias e apresentação
 
@@ -44,6 +44,8 @@ Podes escolher o intervalo aleatório (30–60 segundos, 1–2 minutos ou 3–5 
 2. Abrir esse endereço num navegador na mesma rede. O serviço fica ativo por omissão; pode ser desligado na moldura ou na página.
 3. No primeiro acesso, usar **admin / admin**. Antes de permitir qualquer configuração, a página obriga a escolher um novo utilizador diferente de `admin` (3–48 caracteres A–Z, a–z, 0–9, ponto, hífen ou sublinhado) e uma nova palavra-passe de 8–128 caracteres.
 4. Iniciar sessão com as novas credenciais. A página permite substituir/apagar o álbum, sincronizar, avançar a apresentação, escolher modo/orientação/ordem, definir duração e volume, controlar atualizações automáticas, procurar ou forçar uma atualização do APK e alterar as credenciais.
+
+Na secção **Sazonal**, podes escolher a ativação geral, as celebrações individuais, o intervalo e a intensidade. Usa **Guardar configurações sazonais** para aplicar as alterações na moldura. Em **Pré-visualizar animações**, escolhe uma das onze cenas e carrega em **Ver animação** para a veres no navegador. A pré-visualização utiliza apenas imagens incluídas no APK e não mostra fotografias do álbum.
 
 O botão **Definições Android** abre as definições no ecrã da moldura; não disponibiliza um painel Android completo no navegador. Sem root, a instalação de um APK continua a precisar da confirmação Android local. A página pede confirmação antes de apagar o álbum ou forçar uma reinstalação.
 
@@ -100,7 +102,7 @@ Não é necessário compilar para usar a aplicação. Descarregar o APK em [Rele
 
 ```text
 adb devices -l
-adb install Photoframe-v1.6.1.apk
+adb install Photoframe-v1.6.2.apk
 adb shell am start -n pt.photoframe/.MainActivity
 ```
 
@@ -163,11 +165,11 @@ As versões são comparadas pelo inteiro **versionCode**. `versionName` e tag s�
 
 ```json
 {
-  "versionName": "1.6.1",
-  "versionCode": 14,
+  "versionName": "1.6.2",
+  "versionCode": 15,
   "repository": "designerferro/frameo-icloud-photoframe",
   "author": "Codex",
-  "apk": "Photoframe-v1.6.1.apk",
+  "apk": "Photoframe-v1.6.2.apk",
   "sha256": "DIGEST_SHA256_GERADO_A_PARTIR_DO_APK",
   "minSdk": 23
 }
@@ -256,4 +258,4 @@ O início de sessão e a alteração do utilizador/palavra-passe podem demorar a
 
 ### Instalação automática com root no Android 6
 
-A versão 1.3.3 envia o APK privado diretamente para uma sessão do instalador Android. Corrige `INSTALL_FAILED_INVALID_URI` das versões anteriores. Se a versão antiga não conseguir atualizar-se, instala o APK atual por ADB com `adb install -r Photoframe-v1.6.1.apk`, sem desinstalar ou apagar os dados. Uma mensagem de operação em curso significa que deves aguardar a tentativa atual.
+A versão 1.3.3 envia o APK privado diretamente para uma sessão do instalador Android. Corrige `INSTALL_FAILED_INVALID_URI` das versões anteriores. Se a versão antiga não conseguir atualizar-se, instala o APK atual por ADB com `adb install -r Photoframe-v1.6.2.apk`, sem desinstalar ou apagar os dados. Uma mensagem de operação em curso significa que deves aguardar a tentativa atual.

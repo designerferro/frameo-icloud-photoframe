@@ -22,3 +22,51 @@ test('credential timeout explains possible persistence; normal requests retain 1
   const pending=h.api(path);const check=assert.rejects(pending,pattern);h.advance(limit);await check;assert.equal(h.timers.size,0);
  }
 });
+
+test('seasonal panel loads settings, saves selections and previews one scene on demand',async()=>{
+ const settings={mode:1,enabled:15,frequency:1,intensity:0};
+ const items=new Map();
+ const element=id=>{
+  if(!items.has(id)) items.set(id,{
+   id,hidden:true,events:{},addEventListener(type,action){this.events[type]=action;},
+   removeAttribute(name){delete this[name];},focus(){}
+  });
+  return items.get(id);
+ };
+ element('settingsForm').elements=Object.fromEntries(
+  ['screenSchedule','screenOff','screenOn','crop','orientation','order','videoSeconds','volume','autoUpdate','remoteEnabled'].map(key=>[key,element(key)]));
+ const fields={mode:{},frequency:{},intensity:{},season:[1,2,8,4].map(value=>({value:String(value)}))};
+ element('seasonalForm').elements=fields;
+ element('seasonalPreviewChoice').value='filipa-de-vilhena';
+ element('seasonalPreviewChoice').selectedOptions=[{textContent:'D. Filipa de Vilhena'}];
+ let sent;
+ const context={
+  AbortController,document:{getElementById:element,querySelectorAll:()=>[]},setTimeout,clearTimeout,
+  FormData:class{
+   get(key){return {mode:'2',frequency:'0',intensity:'2'}[key];}
+   getAll(){return ['1','8'];}
+  },
+  fetch:async(path,options)=>{
+   if(path==='/api/session')return {ok:true,json:async()=>({csrf:'local-test',firstAccess:false})};
+   if(path==='/api/state')return {ok:true,json:async()=>({seasonal:settings})};
+   assert.equal(path,'/api/seasonal');
+   assert.equal(options.headers['X-CSRF-Token'],'local-test');
+   sent=JSON.parse(options.body);
+   return {ok:true,json:async()=>sent};
+  }
+ };
+ vm.createContext(context);
+ const script=fs.readFileSync(require('node:path').join(__dirname,'../assets/app.js'),'utf8');
+ await vm.runInContext(script,context);
+ assert.deepEqual(fields.season.map(choice=>choice.checked),[true,true,true,true]);
+ assert.equal(element('seasonalPreview').src,undefined);
+ await element('seasonalForm').events.submit({preventDefault(){},currentTarget:element('seasonalForm')});
+ assert.deepEqual(sent,{mode:2,enabled:9,frequency:0,intensity:2});
+ assert.deepEqual(fields.season.map(choice=>choice.checked),[true,false,true,false]);
+ element('seasonalPlay').events.click();
+ assert.equal(element('seasonalPreview').src,'/seasonal-preview/filipa-de-vilhena.gif');
+ assert.equal(element('seasonalPreview').hidden,false);
+ element('seasonalStop').events.click();
+ assert.equal(element('seasonalPreview').src,undefined);
+ assert.equal(element('seasonalPreview').hidden,true);
+});

@@ -64,6 +64,24 @@ public class RemoteService extends Service {
     private RemoteHttpServer.Response asset(String name,String type)throws Exception{
         return new RemoteHttpServer.Response(200,type,MainActivity.read(getAssets().open(name),180000));
     }
+    private RemoteHttpServer.Response seasonalPreview(String path)throws Exception{
+        String file=path.substring("/seasonal-preview/".length());
+        String directory;
+        switch(file){
+            case "treno.gif": case "duendes.gif": case "rena.gif":
+            case "corrida-dos-presentes.gif": case "coroa-fugitiva.gif": case "rei-distraido.gif":
+                directory="seasonal-previews";
+                break;
+            case "40-conjurados.gif": case "miguel-de-vasconcelos.gif": case "filipa-de-vilhena.gif":
+            case "carro-alegorico.gif": case "bombos-e-cabecudos.gif":
+                directory="seasonal";
+                break;
+            default:return error(404,"Animação não encontrada");
+        }
+        byte[] bytes=MainActivity.read(getAssets().open(directory+"/"+file),256*1024);
+        return new RemoteHttpServer.Response(200,"image/gif",bytes);
+    }
+
     private RemoteHttpServer.Response route(RemoteHttpServer.Request request)throws Exception{
         String host=request.headers.get("host");if(!validHost(host))return error(403,"Endereço não permitido");
         if(!request.method.equals("GET")&&!request.method.equals("POST"))return error(400,"Método não permitido");
@@ -80,6 +98,12 @@ public class RemoteService extends Service {
         if(request.path.equals("/api/credentials")&&request.method.equals("POST"))return credentials(request);
         if(request.path.equals("/api/logout")&&request.method.equals("POST")){synchronized(this){sessions.values().remove(authenticated);}RemoteHttpServer.Response r=json(200,new JSONObject().put("ok",true));r.headers.put("Set-Cookie","photoframe=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0");return r;}
         if(!configured())return error(403,"Altera o utilizador e a palavra-passe antes de configurar");
+        if(request.method.equals("GET")&&request.path.startsWith("/seasonal-preview/"))
+            return seasonalPreview(request.path);
+        if(request.path.equals("/api/seasonal")&&request.method.equals("POST")){
+            JSONObject changes=new JSONObject(request.text());
+            return json(200,call(activity->activity.remoteSeasonalSettings(changes)));
+        }
         if(request.path.equals("/api/state")&&request.method.equals("GET"))return json(200,call(activity->activity.remoteState()));
         if(request.path.equals("/api/settings")&&request.method.equals("POST")){
             JSONObject changes=new JSONObject(request.text());return json(200,call(activity->activity.remoteSettings(changes)));

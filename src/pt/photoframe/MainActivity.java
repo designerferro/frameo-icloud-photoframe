@@ -241,14 +241,41 @@ public class MainActivity extends Activity {
                     for(int i=0;i<choices.length;i++){
                         if(choices[i].isChecked()) selected|=ChristmasSchedule.seasonFlag(SEASONS[i]);
                     }
-                    preferences.edit().putInt("christmasMode",mode.getSelectedItemPosition())
-                            .putInt("enabledSeasons",selected)
-                            .putInt("christmasFrequency",frequency.getSelectedItemPosition())
-                            .putInt("christmasIntensity",intensity.getSelectedItemPosition()).apply();
-                    christmas.stop();
-                    christmas.refresh();
+                    saveSeasonal(mode.getSelectedItemPosition(),selected,
+                            frequency.getSelectedItemPosition(),intensity.getSelectedItemPosition());
                 }).setNeutralButton("Demonstração",(dialog,which)->chooseSeasonalDemo())
                 .setNegativeButton("Cancelar",null).show();
+    }
+
+    private void saveSeasonal(int mode,int enabled,int frequency,int intensity){
+        preferences.edit().putInt("christmasMode",mode).putInt("enabledSeasons",enabled)
+                .putInt("christmasFrequency",frequency).putInt("christmasIntensity",intensity).apply();
+        christmas.stop();
+        christmas.refresh();
+    }
+
+    JSONObject remoteSeasonalSettings(JSONObject changes)throws JSONException{
+        int mode=seasonalValue(changes,"mode",ChristmasSchedule.ALWAYS);
+        int enabled=seasonalValue(changes,"enabled",ChristmasSchedule.ALL_ENABLED);
+        int frequency=seasonalValue(changes,"frequency",2);
+        int intensity=seasonalValue(changes,"intensity",2);
+        saveSeasonal(mode,enabled,frequency,intensity);
+        return seasonalState();
+    }
+
+    private static int seasonalValue(JSONObject changes,String key,int max){
+        Object value=changes.opt(key);
+        if(!(value instanceof Integer) || (Integer)value<0 || (Integer)value>max)
+            throw new IllegalArgumentException("Configuração sazonal inválida.");
+        return (Integer)value;
+    }
+
+    private JSONObject seasonalState()throws JSONException{
+        return new JSONObject()
+                .put("mode",preferences.getInt("christmasMode",ChristmasSchedule.DEFAULT_MODE))
+                .put("enabled",preferences.getInt("enabledSeasons",ChristmasSchedule.ALL_ENABLED))
+                .put("frequency",preferences.getInt("christmasFrequency",1))
+                .put("intensity",preferences.getInt("christmasIntensity",0));
     }
 
     private void chooseSeasonalDemo(){
@@ -315,7 +342,7 @@ public class MainActivity extends Activity {
             .put("maxVideoSeconds",VideoSupport.maxSeconds(cache)).put("volume",preferences.getInt("videoVolume",0))
             .put("remoteEnabled",preferences.getBoolean("remoteEnabled",true)).put("updateStatus",preferences.getString("updateStatus",""))
             .put("autoUpdate",preferences.getBoolean("autoUpdate",true)).put("count",slides.size()).put("busy",busy)
-            .put("status",status).put("installed",updater.installedLabel()).put("latest",updater.latestLabel());
+            .put("seasonal",seasonalState()).put("status",status).put("installed",updater.installedLabel()).put("latest",updater.latestLabel());
     }
     JSONObject remoteSettings(JSONObject changes)throws Exception{
         int orientation=changes.getInt("orientation"),duration=changes.getInt("videoSeconds"),volume=changes.getInt("volume");

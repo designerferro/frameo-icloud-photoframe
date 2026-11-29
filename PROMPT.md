@@ -77,3 +77,7 @@ No menu local **Sazonal → Demonstração**, permitir escolher Natal, Reis, Car
 ## Celebrações ativas (1.6.1)
 
 No menu **Sazonal**, guardar uma preferência para ativar individualmente Natal, Reis, Carnaval e 1.º de dezembro. Na ausência dessa preferência, ativar as quatro celebrações e respeitar a configuração geral existente. Aplicar a seleção às animações automáticas e manter a demonstração disponível para todas.
+
+## Configurações sazonais no acesso remoto (1.6.2)
+
+Acrescentar ao painel HTTP autenticado uma secção **Sazonal**, com ativação geral, celebrações individuais, intervalo e intensidade. Validar os valores no servidor e guardar nas mesmas preferências da moldura, sem alterar as restantes configurações. Manter as verificações de sessão, origem e CSRF. Permitir ver e parar cada uma das onze pré-visualizações no navegador. Servir apenas os ficheiros de animação incluídos no APK, por uma lista de nomes autorizados, sem ler fotografias do álbum.
