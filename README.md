@@ -8,7 +8,7 @@ Aplicação Android nativa, leve, para apresentar fotografias e filmes de um **�
 
 O APK das Releases é genérico: **não contém fotografias, ligação a um álbum, credenciais Apple, token GitHub nem chave privada**. A ligação é introduzida na moldura e guardada no espaço privado da aplicação.
 
-A versão **1.4.1** acrescenta navegação por toque: metade direita para o item seguinte; metade esquerda para o anterior, em fotografias e filmes.
+A versão **1.5.0** acrescenta os modos de Natal e Reis à apresentação de fotografias.
 
 ## Fotografias e apresentação
 
@@ -22,6 +22,14 @@ A versão **1.4.1** acrescenta navegação por toque: metade direita para o item
 - Arranque via BOOT_COMPLETED e suporte como aplicação HOME no Android 6.
 
 A configuração indica apenas se existe um álbum guardado. Nunca mostra a ligação atual: para a substituir, introduzir uma nova ligação num campo vazio e mascarado. Guardar o campo vazio conserva o álbum existente.
+
+## Natal e Reis
+
+Abre **Natal e Reis** com um toque prolongado no ecrã. O modo sazonal vem ligado por omissão. Pela data local da moldura, o Natal decorre de **1 de dezembro a 6 de janeiro**, seguido pelo modo de Reis de **7 a 13 de janeiro**. A apresentação volta automaticamente ao modo normal a 14 de janeiro. Podes desligar os dois modos no menu ou manter o Natal ligado todo o ano, com a semana de Reis em janeiro.
+
+Escolhe o intervalo aleatório entre cenas (30–60 segundos, 1–2 minutos ou 3–5 minutos) e a intensidade (tamanho e opacidade). Cada cena dura até 6,5 segundos. No Natal, o Pai Natal atravessa o ecrã de trenó, dois duendes cambaleiam enquanto embrulham presentes, ou uma rena foge do Pai Natal em cuecas. Na semana de Reis, os três Reis Magos correm junto à base com a estrela no canto superior direito. Levam os presentes, recuperam uma coroa em fuga ou esperam por um rei distraído.
+
+As fotografias continuam a avançar normalmente. As cenas param durante filmes, nos menus ou quando o ecrã adormece.
 
 ## Acesso remoto na rede interna
 
@@ -85,7 +93,7 @@ Não é necessário compilar para usar a aplicação. Descarregar o APK em [Rele
 
 ```text
 adb devices -l
-adb install Photoframe-v1.4.1.apk
+adb install Photoframe-v1.5.0.apk
 adb shell am start -n pt.photoframe/.MainActivity
 ```
 
@@ -152,7 +160,7 @@ As versões são comparadas pelo inteiro **versionCode**. `versionName` e tag s�
   "versionCode": 11,
   "repository": "designerferro/frameo-icloud-photoframe",
   "author": "Codex",
-  "apk": "Photoframe-v1.4.1.apk",
+  "apk": "Photoframe-v1.5.0.apk",
   "sha256": "DIGEST_SHA256_GERADO_A_PARTIR_DO_APK",
   "minSdk": 23
 }
@@ -241,4 +249,4 @@ O início de sessão e a alteração do utilizador/palavra-passe podem demorar a
 
 ### Instalação automática com root no Android 6
 
-A versão 1.3.3 envia o APK privado diretamente para uma sessão do instalador Android. Corrige `INSTALL_FAILED_INVALID_URI` das versões anteriores. Se a versão antiga não conseguir atualizar-se, instala o APK 1.3.3 por ADB com `adb install -r Photoframe-v1.4.1.apk`, sem desinstalar ou apagar os dados. Uma mensagem de operação em curso significa que deves aguardar a tentativa atual.
+A versão 1.3.3 envia o APK privado diretamente para uma sessão do instalador Android. Corrige `INSTALL_FAILED_INVALID_URI` das versões anteriores. Se a versão antiga não conseguir atualizar-se, instala o APK 1.3.3 por ADB com `adb install -r Photoframe-v1.5.0.apk`, sem desinstalar ou apagar os dados. Uma mensagem de operação em curso significa que deves aguardar a tentativa atual.

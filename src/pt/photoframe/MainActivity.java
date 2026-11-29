@@ -34,6 +34,7 @@ public class MainActivity extends Activity {
     SharedPreferences preferences;
     AppUpdater updater;
     FrameLayout surface;
+    ChristmasOverlay christmas;
     File cache;
     int index = -1;
     boolean busy = false, destroyed = false, resumed = false;
@@ -76,6 +77,8 @@ public class MainActivity extends Activity {
         placeholder=new TextView(this);placeholder.setTextColor(Color.WHITE);placeholder.setGravity(Gravity.CENTER);
         placeholder.setText("Photoframe\nConfigura um álbum no menu (toque prolongado).");
         surface.addView(placeholder,new FrameLayout.LayoutParams(-1,-1));
+        christmas=new ChristmasOverlay(this);
+        surface.addView(christmas,new FrameLayout.LayoutParams(-1,-1));
         setContentView(surface);
         updater=new AppUpdater(this,updaterWorker);
         immersive();
@@ -102,9 +105,9 @@ public class MainActivity extends Activity {
         return super.dispatchTouchEvent(event);
     }
     void immersive(){ getWindow().getDecorView().setSystemUiVisibility(5894); }
-    @Override public void onWindowFocusChanged(boolean focused){ super.onWindowFocusChanged(focused); if(focused) immersive(); }
-    @Override public void onResume(){super.onResume();resumed=true;if(ScreenReceiver.sleeping(this)){resumed=false;return;}if(index>=0&&index<slides.size()&&slides.get(index).getName().endsWith(".mp4")){index--;next();}else schedulePhoto();ui.post(poll);if(updater!=null)ui.post(updatePoll);}
-    @Override public void onPause(){super.onPause();resumed=false;stopVideo();ui.removeCallbacks(advance);ui.removeCallbacks(poll);ui.removeCallbacks(updatePoll);}
+    @Override public void onWindowFocusChanged(boolean focused){ super.onWindowFocusChanged(focused); if(focused) immersive(); christmas.refresh(); }
+    @Override public void onResume(){super.onResume();resumed=true;if(ScreenReceiver.sleeping(this)){resumed=false;return;}if(index>=0&&index<slides.size()&&slides.get(index).getName().endsWith(".mp4")){index--;next();}else schedulePhoto();ui.post(poll);if(updater!=null)ui.post(updatePoll);christmas.refresh();}
+    @Override public void onPause(){super.onPause();resumed=false;christmas.stop();stopVideo();ui.removeCallbacks(advance);ui.removeCallbacks(poll);ui.removeCallbacks(updatePoll);}
     @Override public void onDestroy(){destroyed=true;if(instance.get()==this)instance.clear();stopVideo();ui.removeCallbacksAndMessages(null);worker.shutdownNow();updaterWorker.shutdownNow();super.onDestroy();}
     @Override public void onBackPressed(){menu();}
     void schedulePhoto(){ui.removeCallbacks(advance);if(resumed&&!ScreenReceiver.sleeping(this))ui.postDelayed(advance,15000);}
@@ -156,7 +159,7 @@ public class MainActivity extends Activity {
         if(slide.getName().endsWith(".mp4")){
             if(!resumed)return;
             photo.setImageDrawable(null);backdrop.setImageDrawable(null);placeholder.setVisibility(View.GONE);
-            video.setVisibility(View.VISIBLE);video.setVideoPath(slide.getAbsolutePath());return;
+            video.setVisibility(View.VISIBLE);christmas.stop();video.setVideoPath(slide.getAbsolutePath());return;
         }
         schedulePhoto();
         Bitmap b=BitmapFactory.decodeFile(slide.getAbsolutePath());
@@ -167,6 +170,7 @@ public class MainActivity extends Activity {
             Bitmap soft=Bitmap.createScaledBitmap(tiny,240,240,true);tiny.recycle();
             backdrop.setImageBitmap(soft);
         }
+        christmas.refresh();
     }
     void menu(){
         LinearLayout options=new LinearLayout(this);options.setOrientation(LinearLayout.VERTICAL);options.setPadding(24,8,24,8);
@@ -178,6 +182,7 @@ public class MainActivity extends Activity {
         addButton(options,"Apresentação e orientação",()->displaySettings());
         addButton(options,"Filmes: duração e volume",()->videoSettings());
         addButton(options,"Ordem de apresentação",()->orderSettings());
+        addButton(options,"Natal e Reis",()->christmasSettings());
         addButton(options,"Horário do ecrã",()->screenSettings());
         addButton(options,"Acesso remoto",()->remoteSettingsMenu());
         CheckBox auto=new CheckBox(this);auto.setText("Atualizar APK automaticamente (GitHub)");auto.setChecked(preferences.getBoolean("autoUpdate",true));
@@ -194,6 +199,44 @@ public class MainActivity extends Activity {
             else{int orientation=which==2?ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR:which==3?ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE:ActivityInfo.SCREEN_ORIENTATION_PORTRAIT;
                 preferences.edit().putInt("orientation",orientation).apply();setRequestedOrientation(orientation);}
         }).show();
+    }
+    void christmasSettings(){
+        LinearLayout fields=new LinearLayout(this);
+        fields.setOrientation(LinearLayout.VERTICAL);
+        fields.setPadding(24,8,24,8);
+        Spinner mode=christmasChoice(fields,"Ativação","christmasMode",ChristmasSchedule.DEFAULT_MODE,
+                "Desligado","Sazonal: Natal e Reis","Natal todo o ano + semana de Reis");
+        TextView dates=new TextView(this);
+        dates.setText("Natal: 1 de dezembro a 6 de janeiro. Reis: 7 a 13 de janeiro.");
+        fields.addView(dates);
+        Spinner frequency=christmasChoice(fields,"Intervalo aleatório entre cenas","christmasFrequency",1,
+                "30–60 segundos","1–2 minutos","3–5 minutos");
+        Spinner intensity=christmasChoice(fields,"Tamanho e opacidade","christmasIntensity",0,
+                "Discreta","Média","Alta");
+        ScrollView scroll=new ScrollView(this);
+        scroll.addView(fields);
+        new AlertDialog.Builder(this).setTitle("Natal e Reis").setView(scroll)
+                .setPositiveButton("Guardar",(dialog,which)->{
+                    preferences.edit().putInt("christmasMode",mode.getSelectedItemPosition())
+                            .putInt("christmasFrequency",frequency.getSelectedItemPosition())
+                            .putInt("christmasIntensity",intensity.getSelectedItemPosition()).apply();
+                    christmas.stop();
+                    christmas.refresh();
+                }).setNegativeButton("Cancelar",null).show();
+    }
+    private Spinner christmasChoice(LinearLayout fields,String label,String key,int fallback,String... choices){
+        TextView title=new TextView(this);
+        Spinner spinner=new Spinner(this);
+        spinner.setId(View.generateViewId());
+        title.setText(label);
+        title.setLabelFor(spinner.getId());
+        fields.addView(title);
+        ArrayAdapter<String> adapter=new ArrayAdapter<>(this,android.R.layout.simple_spinner_item,choices);
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spinner.setAdapter(adapter);
+        spinner.setSelection(ChristmasSchedule.level(preferences.getInt(key,fallback)));
+        fields.addView(spinner);
+        return spinner;
     }
     void screenSettings(){
         LinearLayout fields=new LinearLayout(this);fields.setOrientation(LinearLayout.VERTICAL);fields.setPadding(24,8,24,8);
@@ -315,7 +358,7 @@ public class MainActivity extends Activity {
     }
     void clearAlbumData()throws IOException{
         // UI thread only, with no sync in flight. Discard in-memory images immediately.
-        stopVideo();photo.setImageDrawable(null);backdrop.setImageDrawable(null);slides.clear();chronological.clear();index=-1;
+        christmas.stop();stopVideo();photo.setImageDrawable(null);backdrop.setImageDrawable(null);slides.clear();chronological.clear();index=-1;
         token=null;base=null;boolean cleared=preferences.edit().remove("albumToken").commit();
         placeholder.setText("Photoframe\nConfigura um álbum no menu (toque prolongado).");placeholder.setVisibility(View.VISIBLE);
         status="Álbum removido. Configura um álbum para sincronizar.";
