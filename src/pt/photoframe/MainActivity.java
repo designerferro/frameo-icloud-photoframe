@@ -110,7 +110,7 @@ public class MainActivity extends Activity {
     @Override public void onPause(){super.onPause();resumed=false;christmas.stop();stopVideo();ui.removeCallbacks(advance);ui.removeCallbacks(poll);ui.removeCallbacks(updatePoll);}
     @Override public void onDestroy(){destroyed=true;if(instance.get()==this)instance.clear();stopVideo();ui.removeCallbacksAndMessages(null);worker.shutdownNow();updaterWorker.shutdownNow();super.onDestroy();}
     @Override public void onBackPressed(){menu();}
-    void schedulePhoto(){ui.removeCallbacks(advance);if(resumed&&!ScreenReceiver.sleeping(this))ui.postDelayed(advance,15000);}
+    void schedulePhoto(){ui.removeCallbacks(advance);if(resumed&&!christmas.demoPlaying()&&!ScreenReceiver.sleeping(this))ui.postDelayed(advance,15000);}
     void stopVideo(){ui.removeCallbacks(videoLimit);playing=null;if(video!=null){video.stopPlayback();video.setVisibility(View.GONE);}}
     int videoSeconds(){return Math.max(1,Math.min(preferences.getInt("videoSeconds",30),VideoSupport.maxSeconds(cache)));}
     void applyVolume(){
@@ -159,7 +159,7 @@ public class MainActivity extends Activity {
         if(slide.getName().endsWith(".mp4")){
             if(!resumed)return;
             photo.setImageDrawable(null);backdrop.setImageDrawable(null);placeholder.setVisibility(View.GONE);
-            video.setVisibility(View.VISIBLE);christmas.stop();video.setVideoPath(slide.getAbsolutePath());return;
+            video.setVisibility(View.VISIBLE);christmas.videoStarted();video.setVideoPath(slide.getAbsolutePath());return;
         }
         schedulePhoto();
         Bitmap b=BitmapFactory.decodeFile(slide.getAbsolutePath());
@@ -174,6 +174,10 @@ public class MainActivity extends Activity {
     }
     void menu(){
         LinearLayout options=new LinearLayout(this);options.setOrientation(LinearLayout.VERTICAL);options.setPadding(24,8,24,8);
+        ScrollView scroll=new ScrollView(this);
+        scroll.addView(options);
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle("Photoframe — "+slides.size()+" fotografias e filmes")
+                .setView(scroll).setNegativeButton("Fechar",null).create();
         TextView details=new TextView(this);details.setText(status+"\n\nAPK instalado: "+updater.installedLabel()+"\nÚltima release: "+updater.latestLabel()+"\nAutor: Codex");options.addView(details);
         addButton(options,"Atualizar fotografias agora",()->sync());
         addButton(options,"Procurar / forçar atualização do APK",()->updater.check(true));
@@ -182,14 +186,13 @@ public class MainActivity extends Activity {
         addButton(options,"Apresentação e orientação",()->displaySettings());
         addButton(options,"Filmes: duração e volume",()->videoSettings());
         addButton(options,"Ordem de apresentação",()->orderSettings());
-        addButton(options,"Natal e Reis",()->christmasSettings());
+        addButton(options,"Sazonal",()->{dialog.dismiss();christmasSettings();});
         addButton(options,"Horário do ecrã",()->screenSettings());
         addButton(options,"Acesso remoto",()->remoteSettingsMenu());
         CheckBox auto=new CheckBox(this);auto.setText("Atualizar APK automaticamente (GitHub)");auto.setChecked(preferences.getBoolean("autoUpdate",true));
         auto.setOnCheckedChangeListener((v,checked)->preferences.edit().putBoolean("autoUpdate",checked).apply());options.addView(auto);
         addButton(options,"Definições Android",()->startActivity(new Intent(android.provider.Settings.ACTION_SETTINGS)));
-        ScrollView scroll=new ScrollView(this);scroll.addView(options);
-        new AlertDialog.Builder(this).setTitle("Photoframe — "+slides.size()+" fotografias e filmes").setView(scroll).setNegativeButton("Fechar",null).show();
+        dialog.show();
     }
     void addButton(LinearLayout parent,String label,Runnable action){Button b=new Button(this);b.setText(label);b.setOnClickListener(v->action.run());parent.addView(b);}
     void displaySettings(){
@@ -205,9 +208,10 @@ public class MainActivity extends Activity {
         fields.setOrientation(LinearLayout.VERTICAL);
         fields.setPadding(24,8,24,8);
         Spinner mode=christmasChoice(fields,"Ativação","christmasMode",ChristmasSchedule.DEFAULT_MODE,
-                "Desligado","Sazonal: Natal e Reis","Natal todo o ano + semana de Reis");
+                "Desligado","Sazonal","Natal todo o ano + outras celebrações nas respetivas datas");
         TextView dates=new TextView(this);
-        dates.setText("Natal: 1 de dezembro a 6 de janeiro. Reis: 7 a 13 de janeiro.");
+        dates.setText("Restauração: 1 de dezembro. Natal: 2 de dezembro a 6 de janeiro. " +
+                "Reis: 7 a 13 de janeiro. Carnaval: terça-feira de Carnaval.");
         fields.addView(dates);
         Spinner frequency=christmasChoice(fields,"Intervalo aleatório entre cenas","christmasFrequency",1,
                 "30–60 segundos","1–2 minutos","3–5 minutos");
@@ -215,15 +219,32 @@ public class MainActivity extends Activity {
                 "Discreta","Média","Alta");
         ScrollView scroll=new ScrollView(this);
         scroll.addView(fields);
-        new AlertDialog.Builder(this).setTitle("Natal e Reis").setView(scroll)
+        new AlertDialog.Builder(this).setTitle("Sazonal").setView(scroll)
                 .setPositiveButton("Guardar",(dialog,which)->{
                     preferences.edit().putInt("christmasMode",mode.getSelectedItemPosition())
                             .putInt("christmasFrequency",frequency.getSelectedItemPosition())
                             .putInt("christmasIntensity",intensity.getSelectedItemPosition()).apply();
                     christmas.stop();
                     christmas.refresh();
-                }).setNegativeButton("Cancelar",null).show();
+                }).setNeutralButton("Demonstração",(dialog,which)->chooseSeasonalDemo())
+                .setNegativeButton("Cancelar",null).show();
     }
+
+    private void chooseSeasonalDemo(){
+        String[] labels={"Natal","Reis","Carnaval","1.º de dezembro"};
+        int[] seasons={ChristmasSchedule.CHRISTMAS,ChristmasSchedule.KINGS,
+                ChristmasSchedule.CARNIVAL,ChristmasSchedule.RESTORATION};
+        new AlertDialog.Builder(this).setTitle("Demonstração").setItems(labels,(dialog,which)->{
+            for(File slide:slides){
+                if(!slide.getName().endsWith(".mp4")){
+                    christmas.demo(seasons[which]);
+                    return;
+                }
+            }
+            Toast.makeText(this,"É necessária uma fotografia para ver a demonstração.",Toast.LENGTH_LONG).show();
+        }).setNegativeButton("Cancelar",null).show();
+    }
+
     private Spinner christmasChoice(LinearLayout fields,String label,String key,int fallback,String... choices){
         TextView title=new TextView(this);
         Spinner spinner=new Spinner(this);

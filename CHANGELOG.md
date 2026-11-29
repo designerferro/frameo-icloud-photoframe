@@ -1,3 +1,9 @@
+# 1.6.0 (versionCode 13)
+
+- Três cenas sem texto para a Restauração a 1 de dezembro, com os 40 Conjurados, a troca das bandeiras e a defenestração no Paço da Ribeira, e D. Filipa de Vilhena a armar os filhos cavaleiros. O Natal começa a 2 de dezembro.
+- Duas cenas na terça-feira de Carnaval, com carro alegórico, bombos e cabeçudos.
+- **Sazonal → Demonstração** reproduz todas as cenas da celebração escolhida, em qualquer data, e retoma a apresentação no fim.
+
 # 1.5.0 (versionCode 12)
 
 - Modo de Natal ativo por omissão de 1 de dezembro a 6 de janeiro, com três cenas aleatórias.
