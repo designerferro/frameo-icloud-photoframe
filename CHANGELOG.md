@@ -1,3 +1,9 @@
+# 1.5.0 (versionCode 12)
+
+- Modo de Natal ativo por omissão de 1 de dezembro a 6 de janeiro, com três cenas aleatórias.
+- Modo de Reis de 7 a 13 de janeiro, com três corridas dos Reis Magos e estrela no canto superior direito.
+- Regresso automático à apresentação normal a 14 de janeiro. Frequência, intensidade e ativação ajustáveis no menu **Natal e Reis**.
+
 # 1.4.1 (versionCode 11)
 
 Única nova funcionalidade: toque na metade direita avança; na esquerda recua na sequência atual, em fotografias e filmes. Inclui margens dos filmes e mantém toque prolongado para o menu.

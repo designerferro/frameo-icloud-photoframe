@@ -22,7 +22,7 @@ public class ScreenReceiver extends BroadcastReceiver {
         boolean off=sleeping(c);
         MainActivity activity=MainActivity.active();
         if(activity!=null){
-            if(off){activity.getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);activity.stopVideo();activity.ui.removeCallbacks(activity.advance);}
+            if(off){activity.getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);activity.stopVideo();activity.christmas.stop();activity.ui.removeCallbacks(activity.advance);}
             else activity.getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         }
         // Only undo sleep requested by this feature; do not wake unrelated manual sleep.
