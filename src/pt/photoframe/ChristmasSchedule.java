@@ -13,9 +13,19 @@ final class ChristmasSchedule {
     static final int DEFAULT_MODE = SEASONAL;
     static final int RESTORATION = 3;
     static final int CARNIVAL = 4;
+    static final int ALL_ENABLED = (1 << CARNIVAL) - 1;
     static final int DURATION_MS = 6500;
     private static final int[] MIN_SECONDS = {30, 60, 180};
     private static final int[] MAX_SECONDS = {60, 120, 300};
+
+    static int seasonFlag(int season) {
+        return 1 << (season - 1);
+    }
+
+    static int enabledSeason(int mode, Calendar now, int enabledSeasons) {
+        int season = season(mode, now);
+        return season != NONE && (enabledSeasons & seasonFlag(season)) != 0 ? season : NONE;
+    }
 
     static int season(int mode, Calendar now) {
         if (mode != SEASONAL && mode != ALWAYS) return NONE;

@@ -49,6 +49,25 @@ public final class ChristmasScheduleTest {
         require(ChristmasSchedule.season(ChristmasSchedule.ALWAYS, after) == ChristmasSchedule.CHRISTMAS &&
                 ChristmasSchedule.season(ChristmasSchedule.ALWAYS, kingsStart) == ChristmasSchedule.KINGS,
                 "Year-round Christmas gives way to Kings week");
+        Calendar[] dates = {december, kingsStart, restoration, marchCarnival};
+        int[] seasons = {ChristmasSchedule.CHRISTMAS, ChristmasSchedule.KINGS,
+                ChristmasSchedule.RESTORATION, ChristmasSchedule.CARNIVAL};
+        for (int i = 0; i < seasons.length; i++) {
+            int season = seasons[i];
+            int flag = ChristmasSchedule.seasonFlag(season);
+            int all = ChristmasSchedule.ALL_ENABLED;
+            require(ChristmasSchedule.enabledSeason(seasonal, dates[i], all) == season,
+                    "Every celebration is enabled by default");
+            require(ChristmasSchedule.enabledSeason(seasonal, dates[i], flag) == season,
+                    "Celebrations can be individually enabled");
+            require(ChristmasSchedule.enabledSeason(seasonal, dates[i], all & ~flag) == ChristmasSchedule.NONE,
+                    "Celebrations can be individually disabled");
+            require(ChristmasSchedule.enabledSeason(0, dates[i], all) == ChristmasSchedule.NONE,
+                    "Global off still takes precedence");
+        }
+        require(ChristmasSchedule.enabledSeason(ChristmasSchedule.ALWAYS, after,
+                ChristmasSchedule.ALL_ENABLED & ~ChristmasSchedule.seasonFlag(ChristmasSchedule.CHRISTMAS))
+                == ChristmasSchedule.NONE, "Year-round Christmas respects the Christmas checkbox");
         require(ChristmasSchedule.level(-1) == 0 && ChristmasSchedule.level(3) == 2,
                 "Out-of-range levels are bounded");
 

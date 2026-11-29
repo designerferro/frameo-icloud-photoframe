@@ -39,8 +39,9 @@ final class ChristmasOverlay extends View {
     }
 
     private int currentSeason() {
-        return ChristmasSchedule.season(preferences.getInt("christmasMode", ChristmasSchedule.DEFAULT_MODE),
-                Calendar.getInstance());
+        return ChristmasSchedule.enabledSeason(
+                preferences.getInt("christmasMode", ChristmasSchedule.DEFAULT_MODE), Calendar.getInstance(),
+                preferences.getInt("enabledSeasons", ChristmasSchedule.ALL_ENABLED));
     }
 
     void refresh() {
