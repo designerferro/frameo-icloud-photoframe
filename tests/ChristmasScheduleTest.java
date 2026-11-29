@@ -11,7 +11,10 @@ public final class ChristmasScheduleTest {
 
     public static void main(String[] args) {
         Calendar november = new GregorianCalendar(2026, Calendar.NOVEMBER, 30, 23, 59);
-        Calendar december = new GregorianCalendar(2026, Calendar.DECEMBER, 1);
+        Calendar restoration = new GregorianCalendar(2026, Calendar.DECEMBER, 1);
+        Calendar december = new GregorianCalendar(2026, Calendar.DECEMBER, 2);
+        Calendar carnival = new GregorianCalendar(2027, Calendar.FEBRUARY, 9);
+        Calendar marchCarnival = new GregorianCalendar(2025, Calendar.MARCH, 4);
         Calendar january = new GregorianCalendar(2027, Calendar.JANUARY, 6, 23, 59);
         Calendar kingsStart = new GregorianCalendar(2027, Calendar.JANUARY, 7);
         Calendar kingsEnd = new GregorianCalendar(2027, Calendar.JANUARY, 13, 23, 59);
@@ -20,7 +23,18 @@ public final class ChristmasScheduleTest {
         require(ChristmasSchedule.season(seasonal, november) == ChristmasSchedule.NONE,
                 "Inactive through November");
         require(ChristmasSchedule.season(seasonal, december) == ChristmasSchedule.CHRISTMAS,
-                "Christmas is enabled by default on December 1");
+                "Christmas is enabled by default from December 2");
+        require(ChristmasSchedule.season(seasonal, restoration) == ChristmasSchedule.RESTORATION,
+                "Restoration takes priority on December 1");
+        require(ChristmasSchedule.season(seasonal, carnival) == ChristmasSchedule.CARNIVAL &&
+                ChristmasSchedule.season(seasonal, marchCarnival) == ChristmasSchedule.CARNIVAL,
+                "Carnival Tuesday works in February and March");
+        carnival.add(Calendar.DATE, -1);
+        require(ChristmasSchedule.season(seasonal, carnival) == ChristmasSchedule.NONE,
+                "Monday is outside Carnival Tuesday");
+        carnival.add(Calendar.DATE, 2);
+        require(ChristmasSchedule.season(seasonal, carnival) == ChristmasSchedule.NONE,
+                "Wednesday is outside Carnival Tuesday");
         require(ChristmasSchedule.season(seasonal, january) == ChristmasSchedule.CHRISTMAS,
                 "Christmas lasts through January 6");
         require(ChristmasSchedule.season(seasonal, kingsStart) == ChristmasSchedule.KINGS,
@@ -41,19 +55,22 @@ public final class ChristmasScheduleTest {
         int[] low = {30_000, 60_000, 180_000};
         int[] high = {60_000, 120_000, 300_000};
         Random random = new Random(15);
-        boolean[] seen = new boolean[ChristmasSchedule.SCENES];
-        int previous = -1;
-        for (int i = 0; i < 1000; i++) {
-            int scene = ChristmasSchedule.nextScene(previous, random);
-            require(scene != previous, "Consecutive scenes differ");
-            seen[scene] = true;
-            previous = scene;
-            for (int level = 0; level < low.length; level++) {
-                int delay = ChristmasSchedule.delayMs(level, random);
-                require(delay >= low[level] && delay <= high[level], "Delay within preset range");
+        for (int season : new int[]{ChristmasSchedule.CHRISTMAS, ChristmasSchedule.KINGS,
+                ChristmasSchedule.RESTORATION, ChristmasSchedule.CARNIVAL}) {
+            boolean[] seen = new boolean[ChristmasSchedule.sceneCount(season)];
+            int previous = -1;
+            for (int i = 0; i < 1000; i++) {
+                int scene = ChristmasSchedule.nextScene(season, previous, random);
+                require(scene != previous, "Consecutive scenes differ");
+                seen[scene] = true;
+                previous = scene;
+                for (int level = 0; level < low.length; level++) {
+                    int delay = ChristmasSchedule.delayMs(level, random);
+                    require(delay >= low[level] && delay <= high[level], "Delay within preset range");
+                }
             }
+            for (boolean selected : seen) require(selected, "Every scene appears");
         }
-        for (boolean selected : seen) require(selected, "Every scene appears");
         System.out.println("Christmas schedule tests passed.");
     }
 }

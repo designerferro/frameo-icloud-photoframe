@@ -8,7 +8,7 @@ Aplicação Android nativa, leve, para apresentar fotografias e filmes de um **�
 
 O APK das Releases é genérico: **não contém fotografias, ligação a um álbum, credenciais Apple, token GitHub nem chave privada**. A ligação é introduzida na moldura e guardada no espaço privado da aplicação.
 
-A versão **1.5.0** acrescenta os modos de Natal e Reis à apresentação de fotografias.
+A versão **1.6.0** acrescenta animações para o 1.º de dezembro e o Carnaval e uma demonstração por celebração.
 
 ## Fotografias e apresentação
 
@@ -23,13 +23,18 @@ A versão **1.5.0** acrescenta os modos de Natal e Reis à apresentação de fot
 
 A configuração indica apenas se existe um álbum guardado. Nunca mostra a ligação atual: para a substituir, introduzir uma nova ligação num campo vazio e mascarado. Guardar o campo vazio conserva o álbum existente.
 
-## Natal e Reis
+## Animações sazonais
 
-Abre **Natal e Reis** com um toque prolongado no ecrã. O modo sazonal vem ligado por omissão. Pela data local da moldura, o Natal decorre de **1 de dezembro a 6 de janeiro**, seguido pelo modo de Reis de **7 a 13 de janeiro**. A apresentação volta automaticamente ao modo normal a 14 de janeiro. Podes desligar os dois modos no menu ou manter o Natal ligado todo o ano, com a semana de Reis em janeiro.
+Abre **Sazonal** com um toque prolongado. O calendário segue a data local da moldura e vem ligado por omissão:
 
-Escolhe o intervalo aleatório entre cenas (30–60 segundos, 1–2 minutos ou 3–5 minutos) e a intensidade (tamanho e opacidade). Cada cena dura até 6,5 segundos. No Natal, o Pai Natal atravessa o ecrã de trenó, dois duendes cambaleiam enquanto embrulham presentes, ou uma rena foge do Pai Natal em cuecas. Na semana de Reis, os três Reis Magos correm junto à base com a estrela no canto superior direito. Levam os presentes, recuperam uma coroa em fuga ou esperam por um rei distraído.
+- **1 de dezembro:** os 40 Conjurados a cavalo, a troca das bandeiras no Paço da Ribeira seguida da defenestração de Miguel de Vasconcelos, e D. Filipa de Vilhena a armar os filhos, que partem a cavalo com bandeiras portuguesas. As três cenas são apresentadas sem legendas.
+- **2 de dezembro a 6 de janeiro:** as três cenas de Natal.
+- **7 a 13 de janeiro:** as três corridas dos Reis Magos.
+- **Terça-feira de Carnaval:** um carro alegórico com dançarinos e um desfile com bombos e cabeçudos.
 
-As fotografias continuam a avançar normalmente. As cenas param durante filmes, nos menus ou quando o ecrã adormece.
+Em **Sazonal → Demonstração**, escolhe uma celebração para ver todas as suas cenas seguidas sobre uma fotografia, mesmo fora da época. A fotografia mantém-se durante a demonstração e a apresentação retoma no fim. A demonstração usa a intensidade guardada e não altera o calendário.
+
+Podes desligar as cenas, escolher o intervalo aleatório (30–60 segundos, 1–2 minutos ou 3–5 minutos) e ajustar a intensidade. Cada cena dura até 6,5 segundos. Fora da demonstração, as fotografias continuam a avançar ao ritmo normal. As cenas param durante filmes, nos menus ou quando o ecrã adormece.
 
 ## Acesso remoto na rede interna
 
@@ -93,7 +98,7 @@ Não é necessário compilar para usar a aplicação. Descarregar o APK em [Rele
 
 ```text
 adb devices -l
-adb install Photoframe-v1.5.0.apk
+adb install Photoframe-v1.6.0.apk
 adb shell am start -n pt.photoframe/.MainActivity
 ```
 
@@ -160,7 +165,7 @@ As versões são comparadas pelo inteiro **versionCode**. `versionName` e tag s�
   "versionCode": 11,
   "repository": "designerferro/frameo-icloud-photoframe",
   "author": "Codex",
-  "apk": "Photoframe-v1.5.0.apk",
+  "apk": "Photoframe-v1.6.0.apk",
   "sha256": "DIGEST_SHA256_GERADO_A_PARTIR_DO_APK",
   "minSdk": 23
 }
@@ -249,4 +254,4 @@ O início de sessão e a alteração do utilizador/palavra-passe podem demorar a
 
 ### Instalação automática com root no Android 6
 
-A versão 1.3.3 envia o APK privado diretamente para uma sessão do instalador Android. Corrige `INSTALL_FAILED_INVALID_URI` das versões anteriores. Se a versão antiga não conseguir atualizar-se, instala o APK 1.3.3 por ADB com `adb install -r Photoframe-v1.5.0.apk`, sem desinstalar ou apagar os dados. Uma mensagem de operação em curso significa que deves aguardar a tentativa atual.
+A versão 1.3.3 envia o APK privado diretamente para uma sessão do instalador Android. Corrige `INSTALL_FAILED_INVALID_URI` das versões anteriores. Se a versão antiga não conseguir atualizar-se, instala o APK 1.3.3 por ADB com `adb install -r Photoframe-v1.6.0.apk`, sem desinstalar ou apagar os dados. Uma mensagem de operação em curso significa que deves aguardar a tentativa atual.
